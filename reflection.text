@@ -1,0 +1,7 @@
+1. I would still use cookies for small, user-specific data like names and localStorage for larger structured data like order details. Because  
+cookies are automatically sent to the server and can expire in a set time, while localStorage allows more storage and remain much longer. With this it can 
+maket the data more organized and efficient.
+
+2. I chose a max-age of 86400 seconds (1 day) so the customer’s name is remembered temporarily but not stored permanently. 
+This helps balance convenience and privacy. According to MDN Web Docs, cookies with expiration improve user experience 
+while limiting long-term data storage.

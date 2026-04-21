@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>K.A.A.G.A.P.A.Y. – Pre-Order</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #e9f0f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 25px 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border-top: 5px solid #2c7da0;
+        }
+        h2 {
+            color: #2c7da0;
+            margin-top: 0;
+        }
+        .product-desc {
+            background: #f0f8ff;
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2c7da0;
+        }
+        label {
+            font-weight: 600;
+            display: block;
+            margin-top: 12px;
+            margin-bottom: 4px;
+            color: #1f5068;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+        .error {
+            color: #c7254e;
+            background-color: #f9e6e9;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            border-left: 4px solid #c7254e;
+        }
+        button {
+            background-color: #2c7da0;
+            color: white;
+            padding: 12px;
+            width: 100%;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background-color: #1f5e7a;
+        }
+        .load-btn {
+            background-color: #61a5c2;
+            margin-bottom: 8px;
+        }
+        .load-btn:hover {
+            background-color: #3c7d9c;
+        }
+        hr {
+            margin: 20px 0;
+        }
+        small {
+            color: gray;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>K.A.A.G.A.P.A.Y. – Pre-Order</h2>
+    <div class="product-desc">
+        <strong>Smart hospital tag for cognitive care</strong><br>
+        ✓ Safe-zone alerts (ESP-NOW) &nbsp;|&nbsp; ✓ Fall detection<br>
+        ✓ Medication reminders &nbsp;|&nbsp; ✓ One‑way communication &nbsp;|&nbsp; ✓ Calming music<br>
+        <em>Available for home care and hospital use.</em>
+    </div>
+
+    <div id="errorMsg" class="error"></div>
+
+    <form id="orderForm" onsubmit="return handleOrder()">
+        <label>Customer Name *</label>
+        <input type="text" id="name" placeholder="e.g. First name, Middle name, Surname">
+
+        <label>Product Variant *</label>
+        <select id="variant">
+            <option value=""> Select variant </option>
+            <option value="Home Use (PHP 3,500)"> Home Use – ₱3,500</option>
+            <option value="Hospital Use (PHP 4,200)"> Hospital Use – ₱4,200 (bulk license ready)</option>
+        </select>
+
+        <label>Quantity *</label>
+        <input type="number" id="quantity" placeholder="Minimum 1">
+
+        <label>Pickup Method *</label>
+        <select id="pickup">
+            <option value=""> Select </option>
+            <option value="Delivery">Delivery</option>
+            <option value="Meetup">Meetup (Davao City)</option>
+        </select>
+
+        <label>Address <span id="addressRequiredMark" style="color:red;">(required for delivery)</span></label>
+        <input type="text" id="address" placeholder="Street, City, Postal code">
+
+        <label>
+            <input type="checkbox" id="terms"> I accept the terms and conditions (no refunds after production)
+        </label>
+
+        <button type="button" class="load-btn" onclick="loadPreviousOrder()">Load Previous Order</button>
+        <button type="submit">Place Pre‑Order</button>
+    </form>
+</div>
+
+<script>
+    // ---------- COOKIE FUNCTIONS ----------
+    function setCookie(name, value, maxAgeDays) {
+        // maxAge in seconds for cookie
+        let maxAgeSeconds = maxAgeDays * 24 * 60 * 60;
+        document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAgeSeconds}; path=/`;
+    }
+
+    function getCookie(name) {
+        let cookies = document.cookie.split('; ');
+        for (let cookie of cookies) {
+            let [key, val] = cookie.split('=');
+            if (key === name) return decodeURIComponent(val);
+        }
+        return null;
+    }
+
+    function deleteCookie(name) {
+        document.cookie = `${name}=; max-age=0; path=/`;
+    }
+
+    // ---------- VALIDATION ----------
+    function validateForm(name, variant, quantity, pickup, address, termsChecked) {
+        let errors = [];
+        if (!name.trim()) errors.push("• Customer name cannot be empty.");
+        if (!variant) errors.push("• Please select a product variant.");
+        if (quantity === "" || quantity === null) errors.push("• Quantity cannot be empty.");
+        else if (parseInt(quantity) <= 0) errors.push("• Quantity must be greater than 0.");
+        if (!pickup) errors.push("• Please select a pickup method.");
+        if (pickup === "Delivery" && (!address || !address.trim())) 
+            errors.push("• Address is required for Delivery.");
+        if (!termsChecked) errors.push("• You must accept the terms and conditions.");
+        return errors;
+    }
+
+    // ---------- MAIN HANDLER ----------
+    function handleOrder() {
+        // Clear previous error
+        document.getElementById("errorMsg").innerHTML = "";
+
+        // Get values
+        let name = document.getElementById("name").value;
+        let variant = document.getElementById("variant").value;
+        let quantity = document.getElementById("quantity").value;
+        let pickup = document.getElementById("pickup").value;
+        let address = document.getElementById("address").value;
+        let termsChecked = document.getElementById("terms").checked;
+
+        // Validate
+        let errors = validateForm(name, variant, quantity, pickup, address, termsChecked);
+        if (errors.length > 0) {
+            let errorHtml = "<strong> Please fix the following:</strong><br>" + errors.join("<br>");
+            document.getElementById("errorMsg").innerHTML = errorHtml;
+            return false;   // stop submission
+        }
+
+        // ---- STORE DATA ----
+        // 1. Cookie: store customer name (expires in 7 days)
+        setCookie("customerName", name, 7);
+
+        // 2. localStorage: product details
+        let productObj = {
+            variant: variant,
+            quantity: quantity,
+            pickup: pickup,
+            address: (pickup === "Delivery") ? address : "N/A (Meetup)"
+        };
+        localStorage.setItem("kaagapayOrder", JSON.stringify(productObj));
+
+        // 3. Also store product price separately for easier calculation in summary
+        //    Extract price from variant string (e.g. "Home Use (PHP 3,500)")
+        let priceMatch = variant.match(/PHP\s?([\d,]+)/);
+        let price = priceMatch ? parseInt(priceMatch[1].replace(/,/g, '')) : 3500;
+        localStorage.setItem("kaagapayPrice", price);
+        localStorage.setItem("kaagapayProductName", variant.split(" –")[0]);
+
+        // Redirect to summary page
+        window.location.href = "summary.html";
+        return false;
+    }
+
+    // ---------- LOAD PREVIOUS ORDER ----------
+    function loadPreviousOrder() {
+        let errorDiv = document.getElementById("errorMsg");
+        
+        // Retrieve cookie (customer name)
+        let savedName = getCookie("customerName");
+        let savedOrder = localStorage.getItem("kaagapayOrder");
+        
+        if (!savedName && !savedOrder) {
+            errorDiv.innerHTML = " No previous order data found. Please place an order first.";
+            return;
+        }
+
+        // Populate name from cookie
+        if (savedName) {
+            document.getElementById("name").value = savedName;
+        } else {
+            document.getElementById("name").value = "";
+        }
+
+        // Populate form fields from localStorage
+        if (savedOrder) {
+            let order = JSON.parse(savedOrder);
+            // Variant dropdown – match by full value string
+            let variantSelect = document.getElementById("variant");
+            for (let i = 0; i < variantSelect.options.length; i++) {
+                if (variantSelect.options[i].value === order.variant) {
+                    variantSelect.selectedIndex = i;
+                    break;
+                }
+            }
+            document.getElementById("quantity").value = order.quantity;
+            document.getElementById("pickup").value = order.pickup;
+            document.getElementById("address").value = (order.address !== "N/A (Meetup)") ? order.address : "";
+        }
+        
+        // Clear any previous error
+        errorDiv.innerHTML = " Previous order loaded successfully!";
+        setTimeout(() => {
+            if (errorDiv.innerHTML.includes("loaded successfully")) errorDiv.innerHTML = "";
+        }, 2500);
+    }
+</script>
+</body>
+</html>

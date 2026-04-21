@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Summary – K.A.A.G.A.P.A.Y.</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #e9f0f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .summary-card {
+            background: white;
+            max-width: 550px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-top: 6px solid #2c7da0;
+        }
+        h2 {
+            color: #2c7da0;
+            margin-top: 0;
+        }
+        .order-detail {
+            background: #f8fafc;
+            padding: 12px 18px;
+            border-radius: 14px;
+            margin: 12px 0;
+            border-left: 4px solid #61a5c2;
+        }
+        .thankyou {
+            background: #d4eaf7;
+            text-align: center;
+            padding: 15px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #1f5068;
+            margin-top: 20px;
+        }
+        button {
+            background-color: #2c7da0;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #1f5e7a;
+        }
+    </style>
+</head>
+<body>
+<div class="summary-card">
+    <h2>K.A.A.G.A.P.A.Y. – Order Summary</h2>
+
+    <div class="order-detail">
+        <strong>Customer:</strong> <span id="summaryName">—</span>
+    </div>
+    <div class="order-detail">
+        <strong>Product:</strong> <span id="summaryProduct">—</span>
+    </div>
+    <div class="order-detail">
+        <strong>Quantity:</strong> <span id="summaryQty">—</span>
+    </div>
+    <div class="order-detail">
+        <strong>Total Amount:</strong> <span id="summaryTotal">—</span>
+    </div>
+    <div class="order-detail">
+        <strong>Pickup Method:</strong> <span id="summaryPickup">—</span>
+    </div>
+    <div class="order-detail" id="addressRow">
+        <strong>Address:</strong> <span id="summaryAddress">—</span>
+    </div>
+
+    <div class="thankyou">
+        Thank you for pre-ordering K.A.A.G.A.P.A.Y.! <br>
+        Your purchase can help make hospital & home care safer.
+    </div>
+
+    <button onclick="window.location.href='preorder.html'">← Back to Pre-Order</button>
+</div>
+
+<script>
+    // Retrieve cookie (customer name)
+    function getCookie(name) {
+        let cookies = document.cookie.split('; ');
+        for (let cookie of cookies) {
+            let [key, val] = cookie.split('=');
+            if (key === name) return decodeURIComponent(val);
+        }
+        return null;
+    }
+
+    // Load all data and display
+    function loadSummary() {
+        // Customer name from cookie
+        let custName = getCookie("customerName");
+        document.getElementById("summaryName").innerText = custName ? custName : "Guest";
+
+        // Retrieve order from localStorage
+        let savedOrder = localStorage.getItem("kaagapayOrder");
+        let savedPrice = localStorage.getItem("kaagapayPrice");
+        let savedProductName = localStorage.getItem("kaagapayProductName");
+
+        if (savedOrder && savedPrice && savedProductName) {
+            let order = JSON.parse(savedOrder);
+            let qty = parseInt(order.quantity);
+            let price = parseInt(savedPrice);
+            let total = qty * price;
+
+            // Display product (variant + price)
+            document.getElementById("summaryProduct").innerText = `${savedProductName} – ₱${price.toLocaleString()}`;
+            document.getElementById("summaryQty").innerText = qty;
+            document.getElementById("summaryTotal").innerText = `₱${total.toLocaleString()}`;
+            document.getElementById("summaryPickup").innerText = order.pickup;
+
+            let addressSpan = document.getElementById("summaryAddress");
+            if (order.pickup === "Delivery") {
+                addressSpan.innerText = order.address;
+                document.getElementById("addressRow").style.display = "block";
+            } else {
+                addressSpan.innerText = "Not applicable (Meetup)";
+                document.getElementById("addressRow").style.display = "block";
+            }
+        } else {
+            // Fallback if data missing (e.g., direct access)
+            document.getElementById("summaryProduct").innerText = "No order data found";
+            document.getElementById("summaryQty").innerText = "0";
+            document.getElementById("summaryTotal").innerText = "₱0";
+            document.getElementById("summaryPickup").innerText = "—";
+            document.getElementById("summaryAddress").innerText = "—";
+        }
+    }
+
+    loadSummary();
+</script>
+</body>
+</html>
